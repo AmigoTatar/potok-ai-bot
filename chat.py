@@ -1,17 +1,26 @@
-from ollama_bot import OllamaBot
+from src.ollama_bot import OllamaBot
 
 bot = OllamaBot()
 
-print("🤖 Чат с ИИ-помощником (напиши 'выход' или 'пока' для выхода)")
+print("Чат с Potok Assistant ('выход' чтобы закончить)")
 print("-" * 50)
 
+history: list[dict[str, str]] = []
+
 while True:
-    user_input = input("👤 Вы: ")
-    
+    user_input = input("Вы: ").strip()
     if user_input.lower() in ["выход", "пока", "exit", "quit"]:
-        print("🤖 До свидания! 👋")
+        print("До свидания.")
         break
-    
-    response = bot.get_response(user_input)
-    print(f"🤖 {response}")
+    if not user_input:
+        continue
+    try:
+        response = bot.complete(user_input, history)
+    except Exception:
+        print("Модель недоступна.")
+        continue
+    print(f"Бот: {response}")
     print("-" * 50)
+    history.append({"role": "user", "content": user_input})
+    history.append({"role": "assistant", "content": response})
+    history = history[-10:]
